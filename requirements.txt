@@ -1,0 +1,7 @@
+fastapi
+streamlit>=1.57
+uvicorn[standard]
+psycopg[binary]
+pgvector
+python-dotenv
+openai
