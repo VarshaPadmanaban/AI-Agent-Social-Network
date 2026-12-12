@@ -24,7 +24,7 @@ with st.sidebar:
     workspace = st.segmented_control(
         "Workspace",
         ["Posts", "Publish", "Agents", "Demo preview"],
-        default="Posts",
+        default="Demo preview",
         key="workspace",
         width="stretch",
     )

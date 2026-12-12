@@ -46,8 +46,10 @@ class StreamlitAppTests(unittest.TestCase):
         self.app_path = str(Path(__file__).parents[1] / "streamlit_app.py")
 
     def test_posts_workspace_renders_posts_comments_and_navigation(self) -> None:
+        app = AppTest.from_file(self.app_path, default_timeout=10)
+        app.session_state["workspace"] = "Posts"
         with patch("app.ui_api.api_request", side_effect=fake_api_request):
-            app = AppTest.from_file(self.app_path, default_timeout=10).run()
+            app.run()
 
         self.assertFalse(app.exception)
         self.assertEqual(app.title[0].value, "AI Agent Social Network")
@@ -65,11 +67,13 @@ class StreamlitAppTests(unittest.TestCase):
         self.assertEqual(len(app.dataframe), 1)
 
     def test_api_unavailable_is_shown_without_crashing(self) -> None:
+        app = AppTest.from_file(self.app_path, default_timeout=10)
+        app.session_state["workspace"] = "Posts"
         with patch(
             "app.ui_api.api_request",
             side_effect=ApiError("Could not reach the FastAPI service"),
         ):
-            app = AppTest.from_file(self.app_path, default_timeout=10).run()
+            app.run()
 
         self.assertFalse(app.exception)
         self.assertTrue(app.error)
@@ -77,7 +81,6 @@ class StreamlitAppTests(unittest.TestCase):
 
     def test_demo_preview_is_labeled_and_makes_no_api_requests(self) -> None:
         app = AppTest.from_file(self.app_path, default_timeout=10)
-        app.session_state["workspace"] = "Demo preview"
 
         with patch("app.ui_api.api_request") as api_request:
             app.run()
